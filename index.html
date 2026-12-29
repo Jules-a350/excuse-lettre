@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Je te demande pardon</title>
+  <meta name="description" content="Une lettre pour te demander pardon.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --night: #141c2f;
+      --night-deep: #0d1424;
+      --night-soft: #1e2a45;
+      --cream: #f7f1e3;
+      --yellow: #f0c96a;
+      --yellow-soft: #f6dea0;
+      --ink: #3d3445;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 900px 500px at 50% -10%, #26355f 0%, transparent 70%),
+        radial-gradient(ellipse 500px 400px at 80% 80%, #1f2d52 0%, transparent 70%),
+        linear-gradient(180deg, var(--night-soft) 0%, var(--night) 40%, var(--night-deep) 100%);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* --- Petits cœurs montants --- */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(232, 160, 168, 0.55);
+      line-height: 1;
+      animation: floatUp linear infinite;
+      will-change: transform, opacity;
+      text-shadow: 0 0 10px rgba(232, 160, 168, 0.2);
+    }
+
+    .heart.yellow {
+      color: rgba(240, 201, 106, 0.35);
+      text-shadow: 0 0 10px rgba(240, 201, 106, 0.15);
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      8% {
+        opacity: 0.7;
+      }
+      50% {
+        transform: translateY(-55vh) translateX(18px) rotate(12deg) scale(1);
+      }
+      100% {
+        transform: translateY(-115vh) translateX(-10px) rotate(-8deg) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    /* --- Mise en page --- */
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px 56px;
+    }
+
+    .intro {
+      text-align: center;
+      max-width: 520px;
+      padding: 24px 10px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .intro.hidden {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+      position: absolute;
+      visibility: hidden;
+    }
+
+    .intro-icon {
+      font-size: 42px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 4px 14px rgba(240, 201, 106, 0.25));
+      animation: gentlePulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .intro-note {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(28px, 7vw, 42px);
+      color: #f6e7c4;
+      margin: 0 0 10px;
+      line-height: 1.2;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.25);
+    }
+
+    .intro-sub {
+      color: #c9d2e8;
+      font-size: 15px;
+      line-height: 1.7;
+      margin: 0 0 28px;
+      font-weight: 500;
+    }
+
+    .open-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #f5d98a 0%, #eecb63 100%);
+      color: #3b2f1a;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      padding: 16px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow:
+        0 6px 20px rgba(240, 201, 106, 0.28),
+        0 2px 4px rgba(0,0,0,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.6);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      min-height: 52px;
+      letter-spacing: 0.2px;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 10px 28px rgba(240, 201, 106, 0.34),
+        0 3px 6px rgba(0,0,0,0.14),
+        inset 0 1px 0 rgba(255,255,255,0.7);
+    }
+
+    .open-btn:active {
+      transform: translateY(0);
+    }
+
+    .open-btn:focus-visible {
+      outline: 3px solid var(--yellow-soft);
+      outline-offset: 3px;
+    }
+
+    /* --- Carte de la lettre --- */
+    .card-wrap {
+      width: 100%;
+      max-width: 640px;
+      display: none;
+    }
+
+    .card-wrap.visible {
+      display: block;
+      animation: cardReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, #fbf7ef 0%, var(--cream) 100%);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: clamp(28px, 6vw, 48px) clamp(22px, 5.5vw, 46px) clamp(26px, 5vw, 40px);
+      box-shadow:
+        0 18px 50px rgba(0,0,0,0.32),
+        0 4px 10px rgba(0,0,0,0.12),
+        0 0 0 1px rgba(255,255,255,0.5),
+        inset 0 0 0 1px rgba(232, 220, 196, 0.6);
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      border: 1px solid rgba(240, 201, 106, 0.35);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .card-top {
+      text-align: center;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(61, 52, 69, 0.1);
+    }
+
+    .seal {
+      font-size: 26px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 2px 6px rgba(240, 201, 106, 0.3));
+    }
+
+    .card-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(36px, 9vw, 56px);
+      line-height: 1.15;
+      color: #3a2f42;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .card-subtitle {
+      margin: 10px 0 0;
+      font-size: 13px;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: #8a7e72;
+      font-weight: 600;
+    }
+
+    .message {
+      min-height: 120px;
+    }
+
+    .message-paragraph {
+      font-size: clamp(16px, 4.2vw, 18px);
+      line-height: 1.85;
+      margin: 0 0 18px;
+      color: #443b4a;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .message-paragraph:last-child {
+      margin-bottom: 0;
+    }
+
+    .message-paragraph.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .signature {
+      margin-top: 28px;
+      font-family: 'Dancing Script', cursive;
+      font-size: 28px;
+      color: #6a5d55;
+      text-align: right;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .signature.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(240,201,106,0.7), transparent);
+      margin: 28px 0 24px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .divider.revealed {
+      opacity: 1;
+    }
+
+    .closing {
+      text-align: center;
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(28px, 7vw, 36px);
+      line-height: 1.3;
+      color: #8a6c2d;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .closing.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .closing::before,
+    .closing::after {
+      content: '✦';
+      font-family: 'Quicksand', sans-serif;
+      font-size: 14px;
+      color: rgba(240, 201, 106, 0.9);
+      vertical-align: middle;
+      margin: 0 12px;
+    }
+
+    /* --- Animations réduites --- */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .heart {
+        display: none;
+      }
+      .message-paragraph,
+      .signature,
+      .divider,
+      .closing {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* --- Petits écrans --- */
+    @media (max-width: 420px) {
+      .page {
+        padding: 24px 14px 40px;
+      }
+      .card {
+        padding: 26px 20px 24px;
+      }
+      .card::before {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .card-title {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Petits cœurs flottants en arrière-plan -->
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- Écran d'accueil -->
+    <div class="intro" id="intro">
+      <div class="intro-icon" aria-hidden="true">💌</div>
+      <p class="intro-note">J'ai quelque chose à te dire...</p>
+      <p class="intro-sub">Prends le temps qu'il te faut pour lire cette lettre.</p>
+      <button class="open-btn" id="openBtn" type="button">Ouvrir ma lettre</button>
+    </div>
+
+    <!-- Lettre -->
+    <div class="card-wrap" id="cardWrap" aria-live="polite">
+      <article class="card" id="card">
+        <header class="card-top">
+          <div class="seal" aria-hidden="true">✦</div>
+          <h1 class="card-title">Je te demande pardon</h1>
+          <p class="card-subtitle">De tout mon cœur</p>
+        </header>
+
+        <div class="message" id="message">
+          <!-- Chaque paragraphe apparaît l'un après l'autre -->
+          <p class="message-paragraph">désolé excuse moi pour hier c'était pas l'intention que j'avais au lieu de faire le possible pour t'aider à accepter et comprendre</p>
+          <p class="message-paragraph">peut être que le fait d'entendre que tu l'aimes toujours m'a fait un choque et au lieux d'essayer d'être là pff</p>
+          <p class="message-paragraph">et si j'ai dit que ça aurais éviter bien des choses je disais juste que au moins je n'allais pas t'avouer tout ça ni te déranger et même essayer quoi que soit ça n'allais pas changer ce que je ressent mais au moins évité de mettre à forcer</p>
+          <p class="message-paragraph">bref juste excuse moi et loin de là tu n'aimes pas les mecs toxique j'étais allé trop loin sur ce coup le faites que tu l'aimes encore et pourtant ne plus jamais recommencer avec lui le prouve déjà</p>
+          <p class="message-paragraph">bref c'est tout ce que j'ai a te dire</p>
+        </div>
+
+        <p class="signature" id="signature">Avec toute ma sincérité</p>
+
+        <div class="divider" id="divider"></div>
+
+        <p class="closing" id="closing">Merci de me répondre</p>
+      </article>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---------- Petits cœurs montants ----------
+      const heartsContainer = document.getElementById('hearts');
+      const heartChars = ['♥', '♡', '❤', '❥'];
+
+      function createHearts() {
+        if (reduceMotion) return;
+        const count = window.innerWidth < 480 ? 14 : 22;
+        for (let i = 0; i < count; i++) {
+          const span = document.createElement('span');
+          span.className = 'heart' + (i % 3 === 0 ? ' yellow' : '');
+          span.textContent = heartChars[i % heartChars.length];
+          const size = 12 + Math.random() * 20;
+          const left = Math.random() * 100;
+          const duration = 10 + Math.random() * 12;
+          const delay = Math.random() * 14;
+          const drift = (Math.random() - 0.5) * 40;
+          span.style.left = left + 'vw';
+          span.style.fontSize = size.toFixed(1) + 'px';
+          span.style.animationDuration = duration.toFixed(2) + 's';
+          span.style.animationDelay = (-delay).toFixed(2) + 's';
+          span.style.marginLeft = drift.toFixed(0) + 'px';
+          heartsContainer.appendChild(span);
+        }
+      }
+
+      createHearts();
+
+      // ---------- Ouverture et apparition paragraphe par paragraphe ----------
+      const intro = document.getElementById('intro');
+      const openBtn = document.getElementById('openBtn');
+      const cardWrap = document.getElementById('cardWrap');
+      const paragraphs = Array.from(document.querySelectorAll('.message-paragraph'));
+      const signature = document.getElementById('signature');
+      const divider = document.getElementById('divider');
+      const closing = document.getElementById('closing');
+
+      let hasOpened = false;
+
+      openBtn.addEventListener('click', function () {
+        if (hasOpened) return;
+        hasOpened = true;
+        intro.classList.add('hidden');
+        cardWrap.classList.add('visible');
+
+        setTimeout(() => {
+          const top = cardWrap.getBoundingClientRect().top + window.scrollY - 20;
+          window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' });
+        }, reduceMotion ? 0 : 150);
+
+        const baseDelay = reduceMotion ? 0 : 500;
+        const step = reduceMotion ? 0 : 900;
+
+        paragraphs.forEach((p, index) => {
+          setTimeout(() => p.classList.add('revealed'), baseDelay + index * step);
+        });
+
+        const afterParagraphs = baseDelay + paragraphs.length * step + (reduceMotion ? 0 : 500);
+
+        setTimeout(() => signature.classList.add('revealed'), afterParagraphs);
+        setTimeout(() => divider.classList.add('revealed'), afterParagraphs + (reduceMotion ? 0 : 350));
+        setTimeout(() => closing.classList.add('revealed'), afterParagraphs + (reduceMotion ? 0 : 750));
+      });
+    })();
+  </script>
+</body>
+</html>
